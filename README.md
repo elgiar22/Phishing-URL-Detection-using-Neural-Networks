@@ -40,3 +40,11 @@ python main.py
 After training, the script will evaluate the models on the test set and generate performance evaluation charts. Check the `results/` directory for the output plots:
 * `results/training_metrics_exp1.png`
 * `results/training_metrics_exp2.png`
+
+## Contact Information
+
+### Ahmed Elgiar
+
+- **Student ID:** 2023017870
+- **Phone:** +20 109 691 0575
+- **Email:** ahmedwaelgiar@gmail.com
