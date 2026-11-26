@@ -1,50 +1,37 @@
-# Phishing URL Detection using Neural Networks
+# Phishing URL Detection with PyTorch
 
-## Problem Description
-Phishing remains a prevalent cybersecurity threat where malicious actors create deceptive websites to steal sensitive user information, such as login credentials and financial data. Traditional blacklisting is often too slow to block newly generated phishing domains. This project tackles the problem by applying **Machine Learning (Neural Networks)** to analyze the lexical and structural properties of a URL (such as length, entropy, and special character counts). By doing so, it can detect malicious URLs in real-time, even if they have never been encountered before.
+This project compares two multilayer perceptron training configurations for binary URL classification. The workflow extracts lexical and structural features from URL strings and evaluates both models on a held-out split.
 
-## Dataset Link
-The model is trained and evaluated on a comprehensive dataset consisting of over 800,000 labeled URLs (legitimate vs. phishing).
-* **Local Path:** `data/dataset.csv`
+## Dataset and setup
 
-*(Note: Please ensure the dataset is placed in the `data/` directory before running the project).*
+The script expects a local CSV at `data/dataset.csv` with `URL` and `Label` columns. It treats `bad` as the positive class and maps every other label to the negative class. Use data with known provenance and confirm that its labels match this convention before training. The original experiment was documented as using over 800,000 labeled URLs. The exact dataset snapshot, source and license are undocumented in this repository.
 
-## Results (Comparison Table)
-We ran two experiments comparing different learning rates (0.001 vs 0.01) on the Multi-Layer Perceptron (MLP) architecture. The model with `lr=0.001` (Experiment 1) achieved a better overall balance of F1 Score and ROC-AUC.
-
-| Metric | Experiment 1 (LR = 0.001) | Experiment 2 (LR = 0.01) |
-| :--- | :--- | :--- |
-| **Test Accuracy** | 91.84% | 91.64% |
-| **Test Loss (BCE)** | 0.2755 | 0.3163 |
-| **F1 Score** | 0.8802 | 0.8681 |
-| **Precision** | 0.8819 | 0.9401 |
-| **Recall** | 0.8786 | 0.8064 |
-| **ROC-AUC Score** | 0.9720 | 0.9674 |
-
-## Instructions for Running the Project
-
-### 1. Install Dependencies
-Ensure you have Python installed. You can install the required dependencies using the provided `requirements.txt` file. It is recommended to use a virtual environment:
 ```bash
-pip install -r requirements.txt
-```
-
-### 2. Run the Script
-Run the main Python script to parse the dataset, extract the URL features, and train the neural network models:
-```bash
+git clone https://github.com/elgiar22/phishing-url-detection.git
+cd phishing-url-detection
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python main.py
 ```
-*Note: Feature extraction processes over 800,000 URLs and may take 10-15 minutes to complete. Please allow the script to run without interruption.*
 
-### 3. Outputs
-After training, the script will evaluate the models on the test set and generate performance evaluation charts. Check the `results/` directory for the output plots:
-* `results/training_metrics_exp1.png`
-* `results/training_metrics_exp2.png`
+On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`. The script drops missing URLs and labels, removes exact duplicate URLs, and uses stratified splits of approximately 64% training, 16% validation and 20% testing. The scaler is fit on the training features.
 
-## Contact Information
+## Reported results
 
-### Ahmed Elgiar
+The original experiment compared learning rates of 0.001 and 0.01. Binary precision, recall and F1 use the phishing label as the positive class at the script's 0.5 decision threshold. ROC-AUC uses the prediction scores across thresholds.
 
-- **Student ID:** 2023017870
-- **Phone:** +20 109 691 0575
-- **Email:** ahmedwaelgiar@gmail.com
+| Test metric | Learning rate 0.001 | Learning rate 0.01 |
+| --- | ---: | ---: |
+| Accuracy | 91.84% | 91.64% |
+| Loss (BCE) | 0.2755 | 0.3163 |
+| F1 | 0.8802 | 0.8681 |
+| Precision | 0.8819 | 0.9401 |
+| Recall | 0.8786 | 0.8064 |
+| ROC-AUC | 0.9720 | 0.9674 |
+
+The learning rate of 0.001 yielded higher F1, recall and ROC-AUC in this comparison. The learning rate of 0.01 yielded higher precision. The script prints test metrics and saves training curves to [results/](results/).
+
+## Evaluation limitations
+
+The reported results describe one random split of the original data. Related URLs from the same domain or campaign can occur across splits, and the results provide limited evidence about performance on new domains or later campaigns. Domain-grouped and time-based evaluation would test those cases. This experiment assesses URL strings alone, so it cannot account for page content or redirects.
